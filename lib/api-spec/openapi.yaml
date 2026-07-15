@@ -3,20 +3,28 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Kanz Bakery API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: categories
+    description: Menu category operations
+  - name: menu
+    description: Menu item operations
+  - name: ratings
+    description: Item rating operations
+  - name: orders
+    description: Order and catering operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +32,441 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all menu categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /menu-items:
+    get:
+      operationId: listMenuItems
+      tags: [menu]
+      summary: List menu items, optionally filtered by category
+      parameters:
+        - name: categoryId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: featured
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of menu items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MenuItem"
+    post:
+      operationId: createMenuItem
+      tags: [menu]
+      summary: Create a new menu item (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MenuItemInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuItem"
+
+  /menu-items/{id}:
+    get:
+      operationId: getMenuItem
+      tags: [menu]
+      summary: Get a single menu item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Menu item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuItem"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /menu-items/{id}/ratings:
+    get:
+      operationId: getMenuItemRatings
+      tags: [ratings]
+      summary: Get ratings for a menu item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of ratings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Rating"
+
+  /ratings:
+    post:
+      operationId: createRating
+      tags: [ratings]
+      summary: Rate a menu item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RatingInput"
+      responses:
+        "201":
+          description: Rating created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rating"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List all orders
+      responses:
+        "200":
+          description: List of orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Place a new order or catering request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Order placed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get a single order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /menu/summary:
+    get:
+      operationId: getMenuSummary
+      tags: [menu]
+      summary: Get bakery menu stats (total items, category counts, top-rated)
+      responses:
+        "200":
+          description: Menu summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuSummary"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    Category:
+      type: object
+      required: [id, name, slug, description, itemCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        itemCount:
+          type: integer
+
+    MenuItem:
+      type: object
+      required: [id, name, description, price, categoryId, categoryName, imageUrl, averageRating, ratingCount, isAvailable, isFeatured]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        averageRating:
+          type: number
+        ratingCount:
+          type: integer
+        isAvailable:
+          type: boolean
+        isFeatured:
+          type: boolean
+        tags:
+          type: array
+          items:
+            type: string
+
+    MenuItemInput:
+      type: object
+      required: [name, description, price, categoryId]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        categoryId:
+          type: integer
+        imageUrl:
+          type: string
+        isAvailable:
+          type: boolean
+        isFeatured:
+          type: boolean
+        tags:
+          type: array
+          items:
+            type: string
+
+    Rating:
+      type: object
+      required: [id, menuItemId, stars, createdAt]
+      properties:
+        id:
+          type: integer
+        menuItemId:
+          type: integer
+        stars:
+          type: integer
+        reviewerName:
+          type: ["string", "null"]
+        comment:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    RatingInput:
+      type: object
+      required: [menuItemId, stars]
+      properties:
+        menuItemId:
+          type: integer
+        stars:
+          type: integer
+          minimum: 1
+          maximum: 5
+        reviewerName:
+          type: string
+        comment:
+          type: string
+
+    OrderItem:
+      type: object
+      required: [menuItemId, menuItemName, quantity, unitPrice, subtotal]
+      properties:
+        menuItemId:
+          type: integer
+        menuItemName:
+          type: string
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+        subtotal:
+          type: number
+        specialInstructions:
+          type: ["string", "null"]
+
+    OrderItemInput:
+      type: object
+      required: [menuItemId, quantity]
+      properties:
+        menuItemId:
+          type: integer
+        quantity:
+          type: integer
+          minimum: 1
+        specialInstructions:
+          type: string
+
+    Order:
+      type: object
+      required: [id, customerName, customerEmail, customerPhone, type, status, items, totalAmount, deliveryDate, createdAt]
+      properties:
+        id:
+          type: integer
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        customerPhone:
+          type: string
+        type:
+          type: string
+          enum: [regular, bulk, catering]
+        status:
+          type: string
+          enum: [pending, confirmed, preparing, ready, delivered, cancelled]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        totalAmount:
+          type: number
+        deliveryDate:
+          type: string
+          format: date
+        deliveryAddress:
+          type: ["string", "null"]
+        eventDescription:
+          type: ["string", "null"]
+        guestCount:
+          type: ["integer", "null"]
+        specialRequests:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    OrderInput:
+      type: object
+      required: [customerName, customerEmail, customerPhone, type, items, deliveryDate]
+      properties:
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        customerPhone:
+          type: string
+        type:
+          type: string
+          enum: [regular, bulk, catering]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItemInput"
+        deliveryDate:
+          type: string
+          format: date
+        deliveryAddress:
+          type: string
+        eventDescription:
+          type: string
+        guestCount:
+          type: integer
+          minimum: 1
+        specialRequests:
+          type: string
+
+    MenuSummary:
+      type: object
+      required: [totalItems, totalCategories, featuredItems, topRatedItems]
+      properties:
+        totalItems:
+          type: integer
+        totalCategories:
+          type: integer
+        featuredItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/MenuItem"
+        topRatedItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/MenuItem"
