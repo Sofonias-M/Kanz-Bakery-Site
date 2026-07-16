@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useTranslation } from 'react-i18next';
 import { useCreateOrder, OrderInputType } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +25,7 @@ const cateringSchema = z.object({
 type CateringFormData = z.infer<typeof cateringSchema>;
 
 export function CateringSection() {
+  const { t } = useTranslation();
   const sectionRef = useRef<HTMLElement>(null);
   const [requestConfirmed, setRequestConfirmed] = useState(false);
   const [confirmedOrderId, setConfirmedOrderId] = useState<number | null>(null);
@@ -82,7 +84,7 @@ export function CateringSection() {
           setConfirmedOrderId(order.id);
           form.reset();
           toast({
-            title: 'Catering request received!',
+            title: t('catering.title'),
             description: "We'll contact you within 24 hours to discuss details.",
           });
         },
@@ -112,7 +114,7 @@ export function CateringSection() {
               </svg>
             </div>
             <h2 className="font-serif text-4xl font-bold mb-4" data-testid="text-catering-confirmed">
-              Request Received!
+              {t('catering.title')}
             </h2>
             <p className="text-xl text-muted-foreground mb-6">
               Thank you for considering Kanz Bakery for your event. Our catering team will contact you within 24 hours.
@@ -121,7 +123,7 @@ export function CateringSection() {
               Reference Number: <span className="font-bold text-primary" data-testid="text-catering-number">#{confirmedOrderId}</span>
             </p>
             <Button onClick={() => setRequestConfirmed(false)} size="lg" data-testid="button-submit-another">
-              Submit Another Request
+              {t('catering.submit')}
             </Button>
           </Card>
         </div>
@@ -139,11 +141,11 @@ export function CateringSection() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="scroll-reveal font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-foreground mb-6">
-            Catering Services
+            {t('catering.title')}
           </h2>
           <div className="scroll-reveal stagger-1 w-24 h-1 bg-primary mx-auto mb-8" />
           <p className="scroll-reveal stagger-2 text-xl text-muted-foreground max-w-2xl mx-auto">
-            Let us bring warmth and flavor to your special event. From intimate gatherings to grand celebrations.
+            {t('catering.subtitle')}
           </p>
         </div>
 
@@ -168,7 +170,7 @@ export function CateringSection() {
 
             <div className="grid md:grid-cols-2 gap-6">
               <div>
-                <Label htmlFor="cateringName">Your Name</Label>
+                <Label htmlFor="cateringName">{t('order.name')}</Label>
                 <Input id="cateringName" {...form.register('customerName')} data-testid="input-catering-name" />
                 {form.formState.errors.customerName && (
                   <p className="text-sm text-destructive mt-1">{form.formState.errors.customerName.message}</p>
@@ -176,7 +178,7 @@ export function CateringSection() {
               </div>
 
               <div>
-                <Label htmlFor="cateringEmail">Email</Label>
+                <Label htmlFor="cateringEmail">{t('order.email')}</Label>
                 <Input id="cateringEmail" type="email" {...form.register('customerEmail')} data-testid="input-catering-email" />
                 {form.formState.errors.customerEmail && (
                   <p className="text-sm text-destructive mt-1">{form.formState.errors.customerEmail.message}</p>
@@ -186,7 +188,7 @@ export function CateringSection() {
 
             <div className="grid md:grid-cols-2 gap-6">
               <div>
-                <Label htmlFor="cateringPhone">Phone</Label>
+                <Label htmlFor="cateringPhone">{t('order.phone')}</Label>
                 <Input id="cateringPhone" type="tel" {...form.register('customerPhone')} data-testid="input-catering-phone" />
                 {form.formState.errors.customerPhone && (
                   <p className="text-sm text-destructive mt-1">{form.formState.errors.customerPhone.message}</p>
@@ -194,7 +196,7 @@ export function CateringSection() {
               </div>
 
               <div>
-                <Label htmlFor="guestCount">Expected Guest Count</Label>
+                <Label htmlFor="guestCount">{t('catering.guestCount')}</Label>
                 <Input id="guestCount" type="number" min="1" {...form.register('guestCount')} data-testid="input-guest-count" />
                 {form.formState.errors.guestCount && (
                   <p className="text-sm text-destructive mt-1">{form.formState.errors.guestCount.message}</p>
@@ -203,7 +205,7 @@ export function CateringSection() {
             </div>
 
             <div>
-              <Label htmlFor="cateringDate">Preferred Event Date</Label>
+              <Label htmlFor="cateringDate">{t('order.deliveryDate')}</Label>
               <Input id="cateringDate" type="date" {...form.register('deliveryDate')} data-testid="input-catering-date" />
               {form.formState.errors.deliveryDate && (
                 <p className="text-sm text-destructive mt-1">{form.formState.errors.deliveryDate.message}</p>
@@ -211,7 +213,7 @@ export function CateringSection() {
             </div>
 
             <div>
-              <Label htmlFor="eventDescription">Tell Us About Your Event</Label>
+              <Label htmlFor="eventDescription">{t('catering.eventDesc')}</Label>
               <Textarea
                 id="eventDescription"
                 placeholder="Describe the type of event, your vision, dietary requirements, and any specific requests..."
@@ -225,7 +227,7 @@ export function CateringSection() {
             </div>
 
             <div>
-              <Label htmlFor="cateringSpecialRequests">Special Requests (Optional)</Label>
+              <Label htmlFor="cateringSpecialRequests">{t('catering.specialRequests')}</Label>
               <Textarea
                 id="cateringSpecialRequests"
                 placeholder="Any additional information or special accommodations..."
@@ -237,7 +239,7 @@ export function CateringSection() {
 
             <Button type="submit" size="lg" className="w-full" disabled={createOrder.isPending} data-testid="button-submit-catering">
               {createOrder.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Submit Catering Request
+              {t('catering.submit')}
             </Button>
           </form>
         </div>

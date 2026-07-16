@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 const heroBakeryImage = '/attached_assets/generated_images/hero-bakery.jpg';
 
 export function HeroSection() {
+  const { t } = useTranslation();
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -53,10 +55,10 @@ export function HeroSection() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center py-24">
         <h1 className="scroll-reveal font-serif text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-white mb-6 leading-tight">
-          Handcrafted with<br />Heritage & Heart
+          {t('hero.headline')}
         </h1>
         <p className="scroll-reveal stagger-1 text-xl sm:text-2xl text-white/90 mb-8 max-w-2xl mx-auto leading-relaxed">
-          Three generations of Middle Eastern baking tradition, served fresh daily in your neighborhood
+          {t('hero.subtitle')}
         </p>
         <div className="scroll-reveal stagger-2 flex flex-col sm:flex-row items-center justify-center gap-4">
           <Button
@@ -65,7 +67,7 @@ export function HeroSection() {
             className="text-lg px-8 py-6 golden-glow"
             data-testid="button-browse-menu"
           >
-            Browse Our Menu
+            {t('hero.browseMenu')}
           </Button>
           <Button
             size="lg"
@@ -74,7 +76,7 @@ export function HeroSection() {
             className="text-lg px-8 py-6 bg-white/90 hover:bg-white border-2 border-white text-foreground"
             data-testid="button-place-order"
           >
-            Place an Order
+            {t('hero.placeOrder')}
           </Button>
         </div>
       </div>

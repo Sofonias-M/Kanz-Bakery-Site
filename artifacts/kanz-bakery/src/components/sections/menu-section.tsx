@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useListCategories, useListMenuItems, MenuItem } from '@workspace/api-client-react';
 import { MenuItemCard } from '@/components/menu-item-card';
 import { MenuItemDetail } from '@/components/menu-item-detail';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Loader2 } from 'lucide-react';
 
 export function MenuSection() {
+  const { t } = useTranslation();
   const sectionRef = useRef<HTMLElement>(null);
   const [selectedCategory, setSelectedCategory] = useState<number | undefined>(undefined);
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
@@ -50,11 +52,11 @@ export function MenuSection() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="scroll-reveal font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-foreground mb-6">
-              Our Menu
+              {t('menu.title')}
             </h2>
             <div className="scroll-reveal stagger-1 w-24 h-1 bg-primary mx-auto mb-8" />
             <p className="scroll-reveal stagger-2 text-xl text-muted-foreground max-w-2xl mx-auto">
-              From flaky pastries to hearty breads, each item is made fresh daily with time-honored techniques
+              {t('menu.subtitle')}
             </p>
           </div>
 
@@ -70,7 +72,7 @@ export function MenuSection() {
                   onClick={() => setSelectedCategory(undefined)}
                   data-testid="button-category-all"
                 >
-                  All Items
+                  {t('menu.allItems')}
                 </Button>
                 {categories?.map((category) => (
                   <Button
@@ -99,7 +101,7 @@ export function MenuSection() {
               ) : (
                 <div className="text-center py-12">
                   <p className="text-muted-foreground" data-testid="text-no-items">
-                    No items found in this category.
+                    {t('menu.noItems')}
                   </p>
                 </div>
               )}

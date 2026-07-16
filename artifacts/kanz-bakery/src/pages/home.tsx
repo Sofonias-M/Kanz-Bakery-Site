@@ -4,6 +4,7 @@ import { AboutSection } from '@/components/sections/about-section';
 import { MenuSection } from '@/components/sections/menu-section';
 import { OrderSection } from '@/components/sections/order-section';
 import { CateringSection } from '@/components/sections/catering-section';
+import { FindUsSection } from '@/components/sections/find-us-section';
 import { Footer } from '@/components/sections/footer';
 
 export default function Home() {
@@ -16,6 +17,7 @@ export default function Home() {
         <MenuSection />
         <OrderSection />
         <CateringSection />
+        <FindUsSection />
       </main>
       <Footer />
     </div>

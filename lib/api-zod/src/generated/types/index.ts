@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './authUser';
+export * from './authUserEnvelope';
 export * from './category';
 export * from './errorResponse';
 export * from './healthStatus';

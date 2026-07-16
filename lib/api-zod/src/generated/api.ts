@@ -260,6 +260,39 @@ export const GetOrderResponse = zod.object({
 
 
 /**
+ * @summary Get the currently authenticated user
+ */
+export const GetCurrentAuthUserResponse = zod.object({
+  "isAuthenticated": zod.boolean(),
+  "user": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string().nullish(),
+  "firstName": zod.string().nullish(),
+  "lastName": zod.string().nullish(),
+  "profileImageUrl": zod.string().nullish()
+}),zod.null()]).optional()
+})
+
+
+/**
+ * @summary Start OIDC login flow
+ */
+export const BeginBrowserLoginResponse = zod.void()
+
+
+/**
+ * @summary Clear session and logout
+ */
+export const LogoutBrowserSessionResponse = zod.void()
+
+
+/**
+ * @summary OIDC callback
+ */
+export const HandleBrowserLoginCallbackResponse = zod.void()
+
+
+/**
  * @summary Get bakery menu stats (total items, category counts, top-rated)
  */
 export const GetMenuSummaryResponse = zod.object({

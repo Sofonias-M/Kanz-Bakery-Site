@@ -159,6 +159,23 @@ export interface MenuSummary {
   topRatedItems: MenuItem[];
 }
 
+export interface AuthUser {
+  id: string;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  firstName?: string | null;
+  /** @nullable */
+  lastName?: string | null;
+  /** @nullable */
+  profileImageUrl?: string | null;
+}
+
+export interface AuthUserEnvelope {
+  isAuthenticated: boolean;
+  user?: AuthUser | null;
+}
+
 export type ListMenuItemsParams = {
 categoryId?: number;
 featured?: boolean;
